@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Угадай флаг</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: "Arial", sans-serif;
+        text-align: center;
+        background: linear-gradient(135deg, #6dd5fa, #2980b9);
+        padding-top: 20px;
+        color: white;
+    }
+
+    h1 {
+        font-size: 32px;
+        margin-bottom: 10px;
+    }
+
+    #flagImg {
+        width: 260px;
+        height: 170px;
+        object-fit: cover;
+        border-radius: 14px;
+        border: 4px solid #fff;
+        margin: 25px auto;
+        box-shadow: 0 0 25px #0004;
+        display: block;
+    }
+
+    /* Контейнер вариантов — СТОЛБЕЦ */
+    #buttons {
+        width: 100%;
+        max-width: 360px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px; /* расстояние между кнопками */
+    }
+
+    /* Кнопки ответов */
+    .btn {
+        width: 100%;
+        padding: 16px;
+        font-size: 22px;
+        font-weight: bold;
+        background: #ffffffcc;
+        border-radius: 12px;
+        border: none;
+        color: black;
+        transition: 0.2s;
+        box-shadow: 0 4px 10px #0003;
+    }
+
+    /* Анимация хлопка */
+    .correctPop {
+        animation: popCorrect 0.35s ease;
+        background: #b5ffb5 !important;
+    }
+
+    @keyframes popCorrect {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.25); }
+        100% { transform: scale(1); }
+    }
+
+    /* Неправильный ответ — тряска */
+    .wrongShake {
+        animation: shake 0.4s ease;
+        background: #ffb5b5 !important;
+    }
+
+    @keyframes shake {
+        0% { transform: translateX(0); }
+        25% { transform: translateX(-6px); }
+        50% { transform: translateX(6px); }
+        75% { transform: translateX(-6px); }
+        100% { transform: translateX(0); }
+    }
+
+    #message {
+        margin-top: 20px;
+        font-size: 28px;
+        font-weight: bold;
+        min-height: 40px;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Угадай флаг</h1>
+<div id="progress">Правильно: 0 / 5</div>
+
+<img id="flagImg" src="" alt="flag">
+
+<!-- Кнопки теперь строго ВЕРТИКАЛЬНО -->
+<div id="buttons"></div>
+
+<div id="message"></div>
+
+<script>
+const flags = [
+    {img: "https://flagcdn.com/w320/az.png", country: "Азербайджан"},
+    {img: "https://flagcdn.com/w320/tr.png", country: "Турция"},
+    {img: "https://flagcdn.com/w320/ru.png", country: "Россия"},
+    {img: "https://flagcdn.com/w320/ua.png", country: "Украина"},
+    {img: "https://flagcdn.com/w320/kz.png", country: "Казахстан"},
+    {img: "https://flagcdn.com/w320/us.png", country: "США"},
+    {img: "https://flagcdn.com/w320/gb.png", country: "Великобритания"},
+    {img: "https://flagcdn.com/w320/fr.png", country: "Франция"},
+    {img: "https://flagcdn.com/w320/de.png", country: "Германия"},
+    {img: "https://flagcdn.com/w320/jp.png", country: "Япония"},
+    {img: "https://flagcdn.com/w320/cn.png", country: "Китай"}
+];
+
+let correct = 0;
+let used = [];
+
+function newRound() {
+    document.getElementById("message").textContent = "";
+
+    if (correct >= 5) {
+        document.getElementById("flagImg").style.display = "none";
+        document.getElementById("buttons").innerHTML = "";
+        document.getElementById("message").textContent = "🎉 Ты победил!";
+        return;
+    }
+
+    if (used.length === flags.length) used = [];
+
+    let available = flags.filter((_, i) => !used.includes(i));
+    let real = available[Math.floor(Math.random() * available.length)];
+    used.push(flags.indexOf(real));
+
+    document.getElementById("flagImg").src = real.img;
+
+    let options = [real.country];
+    while (options.length < 3) {
+        let rand = flags[Math.floor(Math.random() * flags.length)].country;
+        if (!options.includes(rand)) options.push(rand);
+    }
+
+    options.sort(() => Math.random() - 0.5);
+
+    let html = "";
+    options.forEach(country => {
+        html += `<button class="btn" onclick="checkAnswer(this, '${country}', '${real.country}')">${country}</button>`;
+    });
+
+    document.getElementById("buttons").innerHTML = html;
+}
+
+function checkAnswer(button, answer, correctAnswer) {
+    if (answer === correctAnswer) {
+        correct++;
+        button.classList.add("correctPop");
+        document.getElementById("message").textContent = "Правильно! 👍";
+    } else {
+        button.classList.add("wrongShake");
+        document.getElementById("message").textContent = "Неправильно 😢";
+    }
+
+    document.getElementById("progress").textContent = `Правильно: ${correct} / 5`;
+
+    setTimeout(newRound, 700);
+}
+
+newRound();
+</script>
+
+</body>
+</html>
